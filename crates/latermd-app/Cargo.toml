@@ -149,7 +149,9 @@ eframe = { version = "0.36.2", default-features = false, features = [
 ] }
 objc2 = { version = "0.6.4", default-features = false }
 objc2-app-kit = { version = "0.3.2", default-features = false, features = ["NSApplication", "NSMenu", "NSMenuItem", "NSResponder", "NSEvent", "NSCell", "NSPasteboard", "NSWindow", "NSView", "NSButton", "NSControl"] }
-objc2-foundation = { version = "0.3.2", default-features = false, features = ["NSProcessInfo", "NSString", "NSObject"] }
+# NSArray + NSEnumerator + NSURL:macos_open 解析 openFiles 回调的文件名
+# 数组与 fileURL(2026-12-28 补 odoc 承接,见 macos_open.rs 模块文档)。
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["NSProcessInfo", "NSString", "NSObject", "NSArray", "NSEnumerator", "NSURL"] }
 
 # Windows / Linux:保留 eframe 全部默认 features(含 accesskit)。
 # accesskit 在这两个平台走 AT-SPI / UIA,没有 macOS 那个 #823 缺陷,

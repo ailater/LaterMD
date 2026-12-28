@@ -7,7 +7,10 @@
 //!   零命中。所以「运行中的实例如何得知又有人双击了文件」这个问题
 //!   **本框架不给答案**,只能自己搭一条 IPC。
 //! - macOS 上已运行的 app 收到文件走 Apple Event(`application:openFile:`),
-//!   eframe 不转发那条事件 —— 同一条 IPC 顺便把 mac 的缺口也补上了。
+//!   eframe 不转发那条事件,而双击**不走 argv**,本 IPC 无从介入 ——
+//!   Apple Event 一侧由 `macos_open` 承接(给 winit 的 delegate 类补
+//!   openFiles/openURLs 方法;2026-12-28 补上,此前双击直接弹
+//!   「cannot open files」系统告警)。
 //!
 //! ## 协议
 //!
