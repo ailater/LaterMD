@@ -46,7 +46,9 @@
     文件关联(2026-10-16)。**缺这一整段时LaterMD 在 Finder 的
     「打开方式」列表里根本不出现** —— 前面的 IconFile 缺失只是图标
     变毛坯,这段缺失是应用不存在于文件关联链路,症状与「没装上」一样。
-    单实例能力(cli.rs + instance.rs)保证双击开进已有窗口。
+    单实例能力(cli.rs + instance.rs)与 macOS odoc 承接(latermd-app 的
+    macos_open.rs,2026-12-28:缺它则双击弹「cannot open files」告警)
+    保证双击开进已有窗口。
 
     CFBundleDocumentTypes + LSItemContentTypes 两组都要写:
     - 后者是 UTI(14.0 起的现代口径),声明认得什么类型;

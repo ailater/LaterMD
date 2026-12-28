@@ -47,6 +47,14 @@ impl LaterMdApp {
                 self.outbox.push(Message::FileSelected(path));
             }
         }
+        // macOS 双击 / 访达「打开方式」:odoc Apple Event 经 winit delegate
+        // 类上补的 openURLs/openFiles 方法进了 macos_open 的进程级队列,
+        // 这里与单实例转发翻成同一条 `FileSelected` —— 五条入口(树点击、
+        // 拖入、启动参数、转发、双击)全走 open_path。
+        #[cfg(target_os = "macos")]
+        for path in crate::macos_open::take_incoming() {
+            self.outbox.push(Message::FileSelected(path));
+        }
         // 只做状态归约,严格禁止在此绘制任何 UI(docs/adr-005 §2.3)。
         let LaterMdApp {
             state,

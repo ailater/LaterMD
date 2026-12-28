@@ -42,6 +42,8 @@ mod layout;
 mod live;
 #[cfg(target_os = "macos")]
 mod mac_menu;
+#[cfg(target_os = "macos")]
+mod macos_open;
 // 守门跑在所有平台:它读的是 manifest 里 **macOS 段** 的 feature 分档,
 // 而本机(Linux)编不到那段 —— 正因为编不到才要在这里守。
 #[cfg(test)]
@@ -189,6 +191,10 @@ fn main() -> eframe::Result<()> {
             #[cfg(target_os = "macos")]
             {
                 app.native_menu = mac_menu::NativeMenu::install(&cc.egui_ctx, &app.state);
+                // odoc 承接:给 winit 的 delegate 类补 application:openFiles:
+                // / openURLs:(见 macos_open 模块文档——delegate 实例不能
+                // 换,只能补类)。
+                macos_open::install(&cc.egui_ctx);
             }
             app.frameless = !native_chrome;
             app.state.system_theme = system;
