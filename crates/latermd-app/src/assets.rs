@@ -235,11 +235,25 @@ pub fn store_pasted_image(doc_path: &Path, name: &str, bytes: &[u8]) -> Result<S
 // 本节把 PNG 素材解成 `egui::IconData` 纯数据;接线点在 main.rs 的
 // `viewport_builder`(M2),MCP stdio headless 分支不经过这里。
 
-/// 窗口图标素材字节:`assets/logo/deliverables/png/icon-64.png`。
+/// 窗口图标素材字节。**按平台分两份,这不是风格问题:**
+///
+/// - 非 macOS:`assets/logo/deliverables/png/icon-64.png`(满血 64×64,
+///   无留边)—— Windows 任务栏/Linux 队列按像素画,直接用小图省解码。
+/// - macOS:iconset 的 `icon_256x256.png`(按 Apple 图标网格留边,内容
+///   80.5%)。eframe 0.36 在 macOS 上会把这份图 `setApplicationIconImage`
+///   设成**运行时的 Dock 图标**(native/app_icon.rs `set_title_and_icon_mac`),
+///   满血版会让 Dock 磁贴比 bundle icns(留边版)大一圈 —— 2026-12-28
+///   真机实测「app 运行时图标显大、关闭后恢复」即此因。素材与 icns 同源
+///   同参数,运行中/关闭两种状态从此一致。
+///
 /// 相对路径由 `include_bytes!` 编译期校验 —— 素材被挪走即编译红。
+#[cfg(target_os = "macos")]
+const WINDOW_ICON_PNG: &[u8] =
+    include_bytes!("../../../assets/logo/deliverables/macOS/AppIcon.iconset/icon_256x256.png");
+#[cfg(not(target_os = "macos"))]
 const WINDOW_ICON_PNG: &[u8] = include_bytes!("../../../assets/logo/deliverables/png/icon-64.png");
 
-/// 解码窗口图标为 RGBA(64×64)。
+/// 解码窗口图标为 RGBA(尺寸随平台素材:macOS 256×256,其余 64×64)。
 ///
 /// 解码任一步失败返回 `None` 并终端告警,调用方(main.rs `viewport_builder`)
 /// 回落 egui 默认图标,不拦启动;本函数绝不 unwrap/expect/panic。
@@ -469,13 +483,19 @@ mod tests {
     // —— 窗口图标(auto-plan #16 M1 验收)——
 
     /// 窗口图标解码:素材在库(include_bytes 编译期校验,路径被挪则编译
-    /// 先红)、尺寸 64×64、rgba 长度恰 64*64*4;返回 `None` 即测试红。
+    /// 先红)、方形、rgba 长度与尺寸自洽;返回 `None` 即测试红。尺寸断言
+    /// 用「64 或 256」而不是写死一个:素材按平台分档(见 [`WINDOW_ICON_PNG`]
+    /// 文档),写死会让 mac 上编译通过的代码在别处红、反之亦然。
     #[test]
-    fn window_icon_decodes_to_64x64_rgba() {
+    fn window_icon_decodes_to_square_rgba() {
         let icon = window_icon().expect("窗口图标素材应能解码");
-        assert_eq!(icon.width, 64);
-        assert_eq!(icon.height, 64);
-        assert_eq!(icon.rgba.len(), 64 * 64 * 4);
+        assert!(
+            icon.width == 64 || icon.width == 256,
+            "素材尺寸漂移:{},只认 64(非 mac)与 256(mac 留边档)",
+            icon.width
+        );
+        assert_eq!(icon.width, icon.height);
+        assert_eq!(icon.rgba.len(), (icon.width * icon.height * 4) as usize);
     }
 
     /// 品牌标识解码:256×256(2x 上采样,缩到 18px 绘制时不过采样)、
