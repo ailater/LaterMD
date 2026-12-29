@@ -67,15 +67,13 @@ jobs:
             target: aarch64-apple-darwin
           - os: windows-latest
             target: x86_64-pc-windows-msvc
-    # macOS arm64 托管 runner 常态容量不足:2026-12-28 连续三次「精确 15 分钟
+    # macOS arm64 托管 runner 常态容量不足:2026-12-28 起多次「精确 15 分钟
     # 零步骤取消」,GitHub 注解原文 "The job was not acquired by Runner of type
-    # hosted ... Due to capacity constraints"(同日四次尝试仅两次抢到 runner,
-    # 见 main 上 run 52278561218 / 52282203873)。该腿红多为基础设施噪声,故仅
-    # 对 mac 腿放行 —— 被忽略的失败 GitHub 仍以 ⚠ 注解标出,不静默。
-    # 代价要知情:本腿还跑 mac 原生测试(Cmd/菜单、系统字体、BSD sockets),
-    # continue-on-error 同时放过了这类真失败 —— 真失败可见(注解)但不再把
-    # main 染红。取舍登记 roadmap.md 风险登记册 #9。
-    continue-on-error: ${{ matrix.target == 'aarch64-apple-darwin' }}
+    # hosted ... Due to capacity constraints"。该腿红多为基础设施噪声 —— 但
+    # continue-on-error 只重映射 job 的 failure,覆盖不了 runner 未获取的
+    # cancelled(实测 run 52425931369 照红),故此处不放行;容量噪声由
+    # ci-retry.yml 按「容量注解」判定后自动 rerun-failed-jobs(上限 3 次
+    # 尝试),真失败(非容量)不重跑、保持红。取舍登记 roadmap.md 风险登记册 #9。
     runs-on: ${{ matrix.os }}
     steps:
     - uses: actions/checkout@v4
