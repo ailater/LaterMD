@@ -320,6 +320,7 @@ token 只做**语义级**：背景层级（surface / surface_alt）、前景两�
 | 6 | **egui 上游 churn**（季度级破坏性发版）                                                 | 中  | 钉 0.36.2；升级是显式 ADR 决策，不追新                                                                    | 安全公告 / 必需 bugfix               | 单独开升级 ADR，走 vendor-upgrade-checklist 流程 |
 | 7 | **cask 停更**（lscreen 曾因 dmg 资产命名变化导致 cask 停在旧版）                              | 中  | `livecheck :github_latest` + tap 的 auto-bump 流水线；Release 资产命名在 cargo-dist 配置中钉死，不随版本改格式      | 用户 brew 拿不到新版本                 | 命名变化时同步改 cask URL 模板（一次 5 分钟）           |
 | 8 | **Linux 跟随系统主题无统一规范**（GNOME gsettings / KDE / Wayland portal 各异，检测库可能失灵或滞后） | 低  | 跟随系统默认关闭，亮/暗/跟随三态中手动优先；Win/mac 是主要实测对象                                                       | 皮肤批次 B 在 Deepin/Linux 实测检测失败   | 该平台回退手动两态，不阻塞交付                         |
+| 9 | **GitHub macos-14 arm64 托管 runner 容量不足**（排队约 15 分钟未获取 runner 即被取消，2026-12-28 一日三见，GitHub 注解 "capacity constraints"） | 低  | rust.yml mac 构建腿 `continue-on-error`（#372 后）：容量取消与真失败都以 ⚠ 注解可见，但不再把 main 染红；发版链（release.yml host）依赖的是它自己的构建矩阵，不受本腿影响，发版日撞墙则 rerun 等容量 | main CI mac 腿「cancelled，15 分钟零步骤」 | rerun 重试等容量；mac 原生测试连红按注解修（不再自动拦 main） |
 
 ---
 
