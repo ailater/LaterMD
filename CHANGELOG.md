@@ -9,6 +9,19 @@
 > 下载表本身由 dist 生成,只含五个矩阵目标;`universal2 dmg` 是 macos-dmg job 事后回传的,
 > 永远不在这张表里,需在 Release 页面手工补一行(见 [docs/distribution.md](docs/distribution.md) §3.3)。
 
+## v0.0.14 - 2026-12-29
+
+macOS 文件打开体验修复与 CI 自愈批次:双击 / 访达「打开方式」开 .md 不再弹系统告警,文件开进已有窗口;app 运行时 Dock 图标不再比关闭态偏大。相对 v0.0.13 共 5 个 PR(#371–#375)。
+
+### 修复
+
+- **macOS 双击 / 「打开方式」开 .md 不再弹系统告警**(#371):此前 Finder 打开文件投递的 odoc Apple Event 无人应答,NSApplication 弹「LaterMD cannot open files in the 'Markdown 文档' format」。现于运行期给 winit 的 NSApplication delegate 类补 `application:openURLs:` / `openFiles:` 方法(macOS 27 实测走 openURLs),路径汇入与文件树点击、拖入、启动参数同一条入口,同路径激活已有标签。已知边界:app 未运行时双击(冷启动)的文件事件属 winit 0.30 上游缺口,会正常拉起 LaterMD 但停在欢迎页——先开 LaterMD 再开文件则可靠,排查全程记录在 `macos_open.rs` 模块文档
+- **app 运行时 Dock 图标不再偏大**(#372):eframe 在 macOS 会把窗口图标设为运行时 Dock 图标,原素材为无留边的满血 64px,磁贴比关闭态大 ~24%(真机像素实测 54px vs 43px);macOS 改用与 bundle icns 同源的 Apple 图标网格留边档(内容 80.5%),运行中与关闭两态尺寸一致
+
+### 内部
+
+- **main CI 对 macos-14 arm64 托管 runner 容量取消的定向自动重跑**(#373–#375):runner 排队约 15 分钟未获取即被取消(GitHub "capacity constraints"),此前直接把 main 染红;新增 ci-retry.yml 按容量注解判定后自动 rerun-failed-jobs(6 次尝试上限),真失败仍保持红。取舍登记 roadmap.md 风险登记册 #9
+
 ## v0.0.13 - 2026-10-27
 
 mermaid 块视觉统一与 Linux 中文字体覆盖批次:mermaid 图表获得与代码块同款的外框与操作按钮;Linux 下 Arch/Fedora 系机器中文不再显示为方块。相对 v0.0.12 共 7 个 PR(#347–#353)。
