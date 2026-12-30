@@ -22,7 +22,7 @@ hosting = "github"
 # dist 自带的 homebrew installer 产 formula(引 tar.xz)而非 cask,故关闭。
 installers = []
 # 三平台四目标矩阵:Linux x64 / macOS 双架构(由 merge-tasks 合并到
-# macos-14 单 job,见下)/ Windows x64。Win ARM64 不再出包(2026-10-12
+# macos-15 单 job,见下)/ Windows x64。Win ARM64 不再出包(2026-10-12
 # 坤哥:资产面收敛,ARM64 机器经 Windows 的 x64 模拟运行 x64 包);
 # 源码级测试矩阵(rust.yml)仍保留 aarch64-pc-windows-msvc。
 targets = [
@@ -31,9 +31,12 @@ targets = [
   "x86_64-unknown-linux-gnu",
   "x86_64-pc-windows-msvc",
 ]
-# macOS 双架构合并到 macos-14(ARM runner)单 job 交叉编 x86_64:
+# macOS 双架构合并到 macos-15(ARM runner)单 job 交叉编 x86_64:
 # ①universal2 dmg 的 lipo 前置(同一 job 内产出两架构二进制);
-# ②摆脱 macos-15-intel runner 退场风险(roadmap 风险登记册)。
+# ②runner 镜像退役时间线:macos-14 已于 2026-11-02 退役(GitHub changelog
+#   2026-10-01;退役前 brownout 期表现为「15 分钟零步骤取消/容量注解」,
+#   正式退役后注解变为 "configuration ... not supported",2026-12-29 v0.0.14
+#   首发即撞上);macos-15 自身 2027-11-29 退役,届时转 macos-26。
 # dist 0.33 无 universal2-apple-darwin target(上游 config/v1/mod.rs 标 FIXME),
 # dmg 合成由后续模块的自建 custom job 完成。
 merge-tasks = true
@@ -41,5 +44,10 @@ merge-tasks = true
 # (曾有的 Win ARM64 自定义 runner 段随目标移除一并退役:2026-09-26 起
 # windows-11-arm 原生 runner 曾绕开 ring 0.17 的 cargo-xwin 容器编不过问题。)
 
+# 双 darwin 目标都显式钉 macos-15:merge-tasks 合并后的 job runner 取自
+# 目标配置,只写一个会留解析歧义;两个一致才能保证合并不拆分。
+[dist.github-custom-runners.aarch64-apple-darwin]
+runner = "macos-15"
+
 [dist.github-custom-runners.x86_64-apple-darwin]
-runner = "macos-14"
+runner = "macos-15"

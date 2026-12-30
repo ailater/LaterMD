@@ -38,7 +38,9 @@ concurrency:
 
 jobs:
   universal-dmg:
-    runs-on: macos-14
+    # macos-14 已于 2026-11-02 退役(GitHub changelog 2026-10-01);macos-15
+    # 自身 2027-11-29 退役,届时转 macos-26(roadmap 风险登记册 #10)。
+    runs-on: macos-15
     steps:
       # Info.plist 是仓库文件(packaging/macos/Info.plist),必须 checkout
       # (dispatch 走 main,release 事件走 tag 对应提交,两者内容一致)

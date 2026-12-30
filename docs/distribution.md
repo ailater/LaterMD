@@ -24,7 +24,7 @@ PR 合入 main(版本号已 bump)
 ┌─────────────────────────────────────────────┐
 │ release.yml(cargo-dist 0.33.0 生成)          │
 │ plan → build-local(4 job,5 目标)             │
-│   macos-14:双 darwin target 单 job(merge-tasks)│
+│   macos-15:双 darwin target 单 job(merge-tasks)│
 │   ubuntu-22.04:linux x64                     │
 │   windows-11-arm 原生:win ARM64(ring 汇编,   │
 │   xwin 容器编不过,见 dist-workspace.toml 注) │
@@ -35,9 +35,9 @@ PR 合入 main(版本号已 bump)
         │  host job 尾部 dispatch(非 on: release 事件)
         ▼  gh workflow run macos-dmg.yml / linux-deb.yml -f tag=<tag>
 ┌─────────────────────────────────────────────┐
-│ macos-dmg.yml(自建 job,macos-14)             │
+│ macos-dmg.yml(自建 job,macos-15)             │
 │ checkout(取 packaging/macos/Info.plist)      │
-│ → 下载双架构 tar.xz → lipo 合一 → 组装 .app    │
+│ → 自建双架构构建(--features glow)→ lipo → .app │
 │ → hdiutil 合 dmg → sha256 写 step summary     │
 │ → gh release upload 回传同一 Release           │
 │ → 尾部清理冗余资产(mac 每架构 tar.xz 等,见 §2) │
@@ -150,7 +150,8 @@ bot 直推 main 改版本号会被分支保护拦截。版本号不变地合入 
      --target=x86_64-unknown-linux-gnu --target=x86_64-pc-windows-msvc
    ```
 
-   确认矩阵含 4 个 build job(双 darwin 合并在 macos-14)、资产名与表 2 一致。
+   确认矩阵含 4 个 build job(双 darwin 合并在 macos-15;macos-14 镜像
+   已于 2026-11-02 退役,勿回退)、资产名与表 2 一致。
 4. `Cargo.toml` 的 `workspace.package.version` 已是待发版本(dist 要求 tag 版本
    与 workspace 版本一致,否则报版本不匹配)。
 
