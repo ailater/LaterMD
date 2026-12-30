@@ -1,23 +1,27 @@
 name: CI Retry
 
-# Rust(main CI)失败后的**定向**自动重跑。
+# 容量取消的**定向**自动重跑,覆盖两条会撞 mac 托管 runner 的链:
+# - Rust(main CI,2026-12-28 一日三见容量取消);
+# - macOS dmg(v0.0.14 发版,dmg job 同样 15 分钟零步骤取消)。
 #
-# 背景:macos-14 arm64 托管 runner 常态容量不足 —— job 排队约 15 分钟
-# 未获取到 runner 就被取消(零步骤),GitHub 注解原文 "The job was not
-# acquired by Runner of type hosted ... Due to capacity constraints"。
-# 2026-12-28 一日三见;continue-on-error 救不了它(只重映射 failure,
-# 覆盖不了 runner 未获取导致的 cancelled,实测 run 52425931369 照红)。
+# 背景:macos-14 arm64 托管 runner 常态容量不足(2026-11-02 该镜像退役,
+# 退役前 brownout 与退役后容量不足同症)—— job 排队约 15 分钟未获取到
+# runner 就被取消(零步骤),GitHub 注解原文 "The job was not acquired by
+# Runner of type hosted ... Due to capacity constraints"。
+# continue-on-error 救不了它(只重映射 failure,覆盖不了 runner 未获取
+# 导致的 cancelled,实测 run 52425931369 照红)。
 #
-# 规则:仅当 Rust run 的**所有**失败/取消 job 都带容量注解时,才
+# 规则:仅当 run 的**所有**失败/取消 job 都带容量注解时,才
 # rerun-failed-jobs;存在任何非容量失败(真失败)则不重跑、保持红。
-# 上限 3 次尝试(run_attempt < 3),三次都撞墙保持红,人工介入。
+# 上限 6 次尝试(脚本查权威 API,约覆盖 90 分钟容量饥荒),到顶保持红,
+# 人工介入。
 #
-# 防循环:workflow_run 在 Rust run 每次完成(含 rerun 之后)都会触发
-# 本工作流,attempt 封顶即防无限循环;本工作流自身不产生 Rust run。
+# 防循环:workflow_run 在目标 run 每次完成(含 rerun 之后)都会触发
+# 本工作流,attempt 封顶即防无限循环;本工作流自身不产生目标 run。
 
 on:
   workflow_run:
-    workflows: ["Rust"]
+    workflows: ["Rust", "macOS dmg"]
     types: [completed]
 
 permissions:
@@ -25,7 +29,7 @@ permissions:
 
 jobs:
   retry:
-    name: 定向重跑容量取消的 mac 腿
+    name: 定向重跑容量取消的 job
     runs-on: ubuntu-latest
     # 只留 conclusion 判定;attempt 上限在脚本里查**权威 API**(runs 端点的
     # run_attempt)而不是信 workflow_run 载荷 —— 实测(2026-12-29)载荷里的
