@@ -5,6 +5,7 @@
 # LaterMD
 
 [![Rust](https://github.com/ailater/LaterMd/actions/workflows/rust.yml/badge.svg)](https://github.com/ailater/LaterMd/actions/workflows/rust.yml)
+[![Listed on Rustyard](https://rustyard.store/badge.svg)](https://rustyard.store/apps/latermd/)
 
 **跨平台、版本化、可对话、可演化的 Markdown 知识工作台** —— Markdown 是内容层,AI 是智能层,Git 是时间层。
 
